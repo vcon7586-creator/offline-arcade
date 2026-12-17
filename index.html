@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Offline Arcade Hub (2000+ Levels)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+    header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #334155;
+    }
+    h1 {
+      font-size: 1.25rem;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .badge {
+      font-size: 0.75rem;
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .grid-menu {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .game-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .game-card:active {
+      transform: scale(0.96);
+    }
+    .game-card:hover {
+      border-color: #38bdf8;
+    }
+    .game-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    .game-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .game-desc {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    button {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button:active {
+      opacity: 0.8;
+    }
+    .btn-primary {
+      background: #0284c7;
+    }
+    .btn-accent {
+      background: #7c3aed;
+    }
+    .panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    canvas {
+      background: #020617;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      max-width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(2, 50px);
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .dpad button {
+      font-size: 1.2rem;
+      padding: 0;
+    }
+    .ttt-board {
+      display: grid;
+      grid-template-columns: repeat(3, 86px);
+      gap: 8px;
+    }
+    .ttt-cell {
+      width: 86px;
+      height: 86px;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      font-size: 2.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .matrix-grid {
+      display: grid;
+      gap: 6px;
+      width: 100%;
+      max-width: 300px;
+    }
+    .matrix-tile {
+      aspect-ratio: 1;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .matrix-tile.lit {
+      background: #38bdf8;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 12px #38bdf8;
+    }
+    .matrix-tile.good {
+      background: #22c55e;
+      border-color: #4ade80;
+    }
+    .matrix-tile.bad {
+      background: #ef4444;
+      border-color: #f87171;
+    }
+    .math-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+    .math-options button {
+      padding: 14px;
+      font-size: 1.1rem;
+      background: #0f172a;
+      border: 1px solid #475569;
+    }
+    .whack-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 68px);
+      gap: 8px;
+    }
+    .whack-cell {
+      width: 68px;
+      height: 68px;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      cursor: pointer;
+    }
+    .whack-cell.active {
+      background: #7c3aed;
+      border-color: #c084fc;
+    }
+    .level-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      justify-content: center;
+    }
+    input[type="number"] {
+      width: 80px;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      text-align: center;
+      font-weight: bold;
+    }
+    .status-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      text-align: center;
+      min-height: 22px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 Offline Arcade Hub</h1>
+    <span class="badge">100% Offline</span>
+  </header>
+
+  <div class="container" id="app"></div>
+
+  <script>
+    const app = document.getElementById("app");
+    let cleanup = null;
+
+    function clearCurrentGame() {
+      if (cleanup) {
+        cleanup();
+        cleanup = null;
+      }
+    }
+
+    function seededRandom(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function showHub() {
+      clearCurrentGame();
+      app.innerHTML = `
+        <div class="grid-menu">
+          <div class="game-card" onclick="launchSnake()">
+            <div class="game-icon">🐍</div>
+            <div class="game-title">Neon Snake</div>
+            <div class="game-desc">Classic arcade action</div>
+          </div>
+          <div class="game-card" onclick="launchTicTacToe()">
+            <div class="game-icon">❌⭕</div>
+            <div class="game-title">Tic-Tac-Toe</div>
+            <div class="game-desc">vs Smart AI or 2P</div>
+          </div>
+          <div class="game-card" onclick="launchMemory()">
+            <div class="game-icon">🧠</div>
+            <div class="game-title">Memory Matrix</div>
+            <div class="game-desc">1,000 Unique Levels</div>
+          </div>
+          <div class="game-card" onclick="launchMath()">
+            <div class="game-icon">⚡</div>
+            <div class="game-title">Math Sprint</div>
+            <div class="game-desc">1,000 Brain Levels</div>
+          </div>
+          <div class="game-card" onclick="launchDodge()">
+            <div class="game-icon">🚀</div>
+            <div class="game-title">Space Dodge</div>
+            <div class="game-desc">Survive the meteors</div>
+          </div>
+          <div class="game-card" onclick="launchWhack()">
+            <div class="game-icon">🎯</div>
+            <div class="game-title">Neon Reflex</div>
+            <div class="game-desc">30s Speed Tapper</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShell(title, extraRight = "") {
+      clearCurrentGame();
+      app.innerHTML = `
+        <div class="topbar">
+          <button onclick="showHub()">⬅ Back</button>
+          <strong>${title}</strong>
+          <div>${extraRight}</div>
+        </div>
+        <div class="panel" id="stage"></div>
+      `;
+      return document.getElementById("stage");
+    }
+
+    // 1. NEON SNAKE
+    window.launchSnake = function () {
+      const stage = renderShell("🐍 Neon Snake", `<span id="snakeScore">Score: 0</span>`);
+      stage.innerHTML = `
+        <canvas id="snakeCanvas" width="300" height="300"></canvas>
+        <div class="status-text" id="snakeMsg">Eat food & avoid walls!</div>
+        <div class="dpad">
+          <div></div>
+          <button id="upBtn">▲</button>
+          <div></div>
+          <button id="leftBtn">◀</button>
+          <button id="downBtn">▼</button>
+          <button id="rightBtn">▶</button>
+        </div>
+        <button class="btn-primary" id="snakeRestart">Restart</button>
+      `;
+
+      const canvas = document.getElementById("snakeCanvas");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = document.getElementById("snakeScore");
+      const msgEl = document.getElementById("snakeMsg");
+
+      const grid = 15;
+      const tile = canvas.width / grid;
+      let snake, dir, nextDir, food, score, dead, timer;
+
+      function placeFood() {
+        while (true) {
+          const fx = Math.floor(Math.random() * grid);
+          const fy = Math.floor(Math.random() * grid);
+          if (!snake.some((s) => s.x === fx && s.y === fy)) {
+            food = { x: fx, y: fy };
+            break;
+          }
+        }
+      }
+
+      function init() {
+        snake = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }];
+        dir = { x: 1, y: 0 };
+        nextDir = { x: 1, y: 0 };
+        score = 0;
+        dead = false;
+        scoreEl.textContent = "Score: 0";
+        msgEl.textContent = "Swipe / Arrows / D-Pad";
+        placeFood();
+        draw();
+      }
+
+      function setDir(x, y) {
+        if (x === -dir.x && y === -dir.y) return;
+        nextDir = { x, y };
+      }
+
+      function step() {
+        if (dead) return;
+        dir = nextDir;
+        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+        if (
+          head.x < 0 || head.x >= grid ||
+          head.y < 0 || head.y >= grid ||
+          snake.some((s) => s.x === head.x && s.y === head.y)
+        ) {
+          dead = true;
+          msgEl.textContent = "Game Over! Score: " + score;
+          return;
+        }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          score += 10;
+          scoreEl.textContent = "Score: " + score;
+          placeFood();
+        } else {
+          snake.pop();
+        }
+        draw();
+      }
+
+      function draw() {
+        ctx.fillStyle = "#020617";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#f43f5e";
+        ctx.fillRect(food.x * tile + 2, food.y * tile + 2, tile - 4, tile - 4);
+
+        snake.forEach((part, idx) => {
+          ctx.fillStyle = idx === 0 ? "#38bdf8" : "#0284c7";
+          ctx.fillRect(part.x * tile + 1, part.y * tile + 1, tile - 2, tile - 2);
+        });
+      }
+
+      const keyHandler = (e) => {
+        if (e.key === "ArrowUp" || e.key === "w") { e.preventDefault(); setDir(0, -1); }
+        if (e.key === "ArrowDown" || e.key === "s") { e.preventDefault(); setDir(0, 1); }
+        if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); setDir(-1, 0); }
+        if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); setDir(1, 0); }
+      };
+      window.addEventListener("keydown", keyHandler);
+
+      document.getElementById("upBtn").onclick = () => setDir(0, -1);
+      document.getElementById("downBtn").onclick = () => setDir(0, 1);
+      document.getElementById("leftBtn").onclick = () => setDir(-1, 0);
+      document.getElementById("rightBtn").onclick = () => setDir(1, 0);
+      document.getElementById("snakeRestart").onclick = init;
+
+      init();
+      timer = setInterval(step, 145);
+
+      cleanup = () => {
+        clearInterval(timer);
+        window.removeEventListener("keydown", keyHandler);
+      };
+    };
+
+    // 2. TIC TAC TOE
+    window.launchTicTacToe = function () {
+      const stage = renderShell("❌⭕ Tic-Tac-Toe", `<button id="modeBtn">Mode: vs AI</button>`);
+      stage.innerHTML = `
+        <div class="status-text" id="tttStatus">Your Turn (X)</div>
+        <div class="ttt-board" id="tttBoard"></div>
+        <button class="btn-primary" id="tttReset">New Round</button>
+      `;
+
+      let board = Array(9).fill("");
+      let turn = "X";
+      let vsAI = true;
+      let over = false;
+      const statusEl = document.getElementById("tttStatus");
+      const boardEl = document.getElementById("tttBoard");
+      const modeBtn = document.getElementById("modeBtn");
+
+      const wins = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+
+      function checkWin(b) {
+        for (const [a, c, d] of wins) {
+          if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+        }
+        return b.includes("") ? null : "Draw";
+      }
+
+      function aiMove() {
+        if (over) return;
+        // 1. Win if possible, 2. Block player, 3. Center, 4. Random
+        const empty = board.map((v, i) => v === "" ? i : -1).filter(i => i !== -1);
+        for (const p of ["O", "X"]) {
+          for (const idx of empty) {
+            const copy = [...board];
+            copy[idx] = p;
+            if (checkWin(copy) === p) {
+              makeMove(idx);
+              return;
+            }
+          }
+        }
+        if (board[4] === "") { makeMove(4); return; }
+        makeMove(empty[Math.floor(Math.random() * empty.length)]);
+      }
+
+      function makeMove(idx) {
+        if (board[idx] || over) return;
+        board[idx] = turn;
+        const result = checkWin(board);
+        if (result) {
+          over = true;
+          statusEl.textContent = result === "Draw" ? "Match Draw!" : `${result} Wins! 🎉`;
+        } else {
+          turn = turn === "X" ? "O" : "X";
+          statusEl.textContent = vsAI && turn === "O" ? "AI thinking..." : `Turn: ${turn}`;
+        }
+        renderBoard();
+        if (!over && vsAI && turn === "O") {
+          setTimeout(aiMove, 280);
+        }
+      }
+
+      function renderBoard() {
+        boardEl.innerHTML = "";
+        board.forEach((val, i) => {
+          const cell = document.createElement("div");
+          cell.className = "ttt-cell";
+          cell.style.color = val === "X" ? "#38bdf8" : "#f472b6";
+          cell.textContent = val;
+          cell.onclick = () => {
+            if (vsAI && turn === "O") return;
+            makeMove(i);
+          };
+          boardEl.appendChild(cell);
+        });
+      }
+
+      function reset() {
+        board = Array(9).fill("");
+        turn = "X";
+        over = false;
+        statusEl.textContent = "Turn: X";
+        renderBoard();
+      }
+
+      modeBtn.onclick = () => {
+        vsAI = !vsAI;
+        modeBtn.textContent = vsAI ? "Mode: vs AI" : "Mode: 2 Player";
+        reset();
+      };
+      document.getElementById("tttReset").onclick = reset;
+      reset();
+    };
+
+    // 3. 1000-LEVEL MEMORY MATRIX
+    window.launchMemory = function () {
+      let currentLevel = 1;
+      const stage = renderShell("🧠 Memory Matrix", `<span id="memLevelBadge">Lvl 1 / 1000</span>`);
+      stage.innerHTML = `
+        <div class="level-bar">
+          <span>Level (1-1000):</span>
+          <input type="number" id="memInput" min="1" max="1000" value="1" />
+          <button id="memGo" class="btn-accent">Go</button>
+        </div>
+        <div class="status-text" id="memStatus">Watch the pattern carefully...</div>
+        <div class="matrix-grid" id="memGrid"></div>
+        <button class="btn-primary" id="memStart">Start / Replay Level</button>
+      `;
+
+      let timeouts = [];
+      let canClick = false;
+      let targetSet = new Set();
+      let foundSet = new Set();
+
+      function clearTimers() {
+        timeouts.forEach(clearTimeout);
+        timeouts = [];
+      }
+
+      function startLevel(lvl) {
+        clearTimers();
+        currentLevel = Math.max(1, Math.min(1000, lvl));
+        document.getElementById("memInput").value = currentLevel;
+        document.getElementById("memLevelBadge").textContent = `Lvl ${currentLevel} / 1000`;
+
+        const gridSize = currentLevel < 50 ? 3 : currentLevel < 250 ? 4 : 5;
+        const totalTiles = gridSize * gridSize;
+        const litCount = Math.min(totalTiles - 2, 3 + Math.floor((currentLevel % 30) / 4) + (gridSize - 3) * 2);
+
+        const rng = seededRandom(currentLevel * 9973);
+        const indices = Array.from({ length: totalTiles }, (_, i) => i);
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+
+        targetSet = new Set(indices.slice(0, litCount));
+        foundSet = new Set();
+        canClick = false;
+
+        const gridEl = document.getElementById("memGrid");
+        const statusEl = document.getElementById("memStatus");
+        gridEl.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+        gridEl.innerHTML = "";
+        statusEl.textContent = "Memorize the glowing tiles!";
+
+        const tiles = [];
+        for (let i = 0; i < totalTiles; i++) {
+          const t = document.createElement("div");
+          t.className = "matrix-tile" + (targetSet.has(i) ? " lit" : "");
+          t.onclick = () => {
+            if (!canClick || foundSet.has(i)) return;
+            if (targetSet.has(i)) {
+              t.classList.add("good");
+              foundSet.add(i);
+              if (foundSet.size === targetSet.size) {
+                canClick = false;
+                statusEl.textContent = `Level ${currentLevel} Cleared! 🎉`;
+                timeouts.push(setTimeout(() => startLevel(currentLevel + 1), 900));
+              }
+            } else {
+              t.classList.add("bad");
+              canClick = false;
+              statusEl.textContent = "Wrong tile! Try again.";
+              targetSet.forEach(idx => tiles[idx].classList.add("lit"));
+            }
+          };
+          gridEl.appendChild(t);
+          tiles.push(t);
+        }
+
+        const showTime = Math.max(700, 1600 - Math.floor(currentLevel / 2));
+        timeouts.push(setTimeout(() => {
+          tiles.forEach(t => t.classList.remove("lit"));
+          canClick = true;
+          statusEl.textContent = `Tap ${targetSet.size} tiles!`;
+        }, showTime));
+      }
+
+      document.getElementById("memGo").onclick = () => {
+        const val = parseInt(document.getElementById("memInput").value, 10) || 1;
+        startLevel(val);
+      };
+      document.getElementById("memStart").onclick = () => startLevel(currentLevel);
+
+      startLevel(1);
+      cleanup = clearTimers;
+    };
+
+    // 4. 1000-LEVEL MATH SPRINT
+    window.launchMath = function () {
+      let currentLevel = 1;
+      let streak = 0;
+      const stage = renderShell("⚡ Math Sprint", `<span id="mathBadge">Streak: 0</span>`);
+      stage.innerHTML = `
+        <div class="level-bar">
+          <span>Level (1-1000):</span>
+          <input type="number" id="mathInput" min="1" max="1000" value="1" />
+          <button id="mathGo" class="btn-accent">Go</button>
+        </div>
+        <div class="status-text" id="mathStatus">Solve quickly!</div>
+        <div id="mathQuestion" style="font-size:2rem; font-weight:800; margin:12px 0;"></div>
+        <div class="math-options" id="mathOpts"></div>
+      `;
+
+      let timer = null;
+
+      function loadLevel(lvl) {
+        clearTimeout(timer);
+        currentLevel = Math.max(1, Math.min(1000, lvl));
+        document.getElementById("mathInput").value = currentLevel;
+        const rng = seededRandom(currentLevel * 4999 + 17);
+
+        const maxNum = 10 + Math.floor(currentLevel * 0.45);
+        const ops = currentLevel < 30 ? ["+", "-"] : ["+", "-", "×"];
+        const op = ops[Math.floor(rng() * ops.length)];
+
+        let a = Math.floor(rng() * maxNum) + 2;
+        let b = Math.floor(rng() * (op === "×" ? 15 : maxNum)) + 2;
+        if (op === "-" && b > a) [a, b] = [b, a];
+
+        const ans = op === "+" ? a + b : op === "-" ? a - b : a * b;
+        const opts = new Set([ans]);
+        while (opts.size < 4) {
+          const offset = Math.floor(rng() * 15) - 7;
+          if (ans + offset >= 0 && ans + offset !== ans) opts.add(ans + offset);
+        }
+
+        const shuffled = Array.from(opts).sort(() => rng() - 0.5);
+        document.getElementById("mathQuestion").textContent = `${a} ${op} ${b} = ?`;
+        document.getElementById("mathStatus").textContent = `Level ${currentLevel} / 1000`;
+
+        const optsEl = document.getElementById("mathOpts");
+        optsEl.innerHTML = "";
+        shuffled.forEach((val) => {
+          const btn = document.createElement("button");
+          btn.textContent = val;
+          btn.onclick = () => {
+            if (val === ans) {
+              streak++;
+              document.getElementById("mathBadge").textContent = `Streak: ${streak}`;
+              document.getElementById("mathStatus").textContent = "Correct! ✅";
+              btn.style.background = "#16a34a";
+              timer = setTimeout(() => loadLevel(currentLevel + 1), 450);
+            } else {
+              streak = 0;
+              document.getElementById("mathBadge").textContent = `Streak: 0`;
+              document.getElementById("mathStatus").textContent = "Wrong! Try again ❌";
+              btn.style.background = "#dc2626";
+            }
+          };
+          optsEl.appendChild(btn);
+        });
+      }
+
+      document.getElementById("mathGo").onclick = () => {
+        const val = parseInt(document.getElementById("mathInput").value, 10) || 1;
+        loadLevel(val);
+      };
+
+      loadLevel(1);
+      cleanup = () => clearTimeout(timer);
+    };
+
+    // 5. SPACE DODGE
+    window.launchDodge = function () {
+      const stage = renderShell("🚀 Space Dodge", `<span id="dodgeScore">Score: 0</span>`);
+      stage.innerHTML = `
+        <canvas id="dodgeCanvas" width="300" height="360"></canvas>
+        <div class="status-text" id="dodgeMsg">Drag or use ◀ ▶ keys to dodge!</div>
+        <button class="btn-primary" id="dodgeReset">Restart</button>
+      `;
+
+      const canvas = document.getElementById("dodgeCanvas");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = document.getElementById("dodgeScore");
+      const msgEl = document.getElementById("dodgeMsg");
+
+      let playerX, meteors, score, dead, raf, keys = {};
+
+      function init() {
+        playerX = canvas.width / 2;
+        meteors = [];
+        score = 0;
+        dead = false;
+        scoreEl.textContent = "Score: 0";
+        msgEl.textContent = "Drag ship or use Left/Right keys";
+      }
+
+      function loop() {
+        ctx.fillStyle = "#020617";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (!dead) {
+          if (keys.ArrowLeft || keys.a) playerX -= 4.5;
+          if (keys.ArrowRight || keys.d) playerX += 4.5;
+          playerX = Math.max(18, Math.min(canvas.width - 18, playerX));
+
+          if (Math.random() < 0.055 + Math.min(0.08, score / 4000)) {
+            meteors.push({
+              x: Math.random() * (canvas.width - 20) + 10,
+              y: -15,
+              r: 9 + Math.random() * 8,
+              sp: 2.5 + Math.random() * 2.5 + Math.min(3, score / 500)
+            });
+          }
+
+          score++;
+          if (score % 5 === 0) scoreEl.textContent = "Score: " + Math.floor(score / 5);
+
+          for (let i = meteors.length - 1; i >= 0; i--) {
+            const m = meteors[i];
+            m.y += m.sp;
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            const dx = m.x - playerX;
+            const dy = m.y - (canvas.height - 32);
+            if (Math.hypot(dx, dy) < m.r + 12) {
+              dead = true;
+              msgEl.textContent = "Crashed! Final Score: " + Math.floor(score / 5);
+            }
+            if (m.y > canvas.height + 20) meteors.splice(i, 1);
+          }
+        }
+
+        // Draw ship
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.moveTo(playerX, canvas.height - 46);
+        ctx.lineTo(playerX - 14, canvas.height - 20);
+        ctx.lineTo(playerX + 14, canvas.height - 20);
+        ctx.closePath();
+        ctx.fill();
+
+        raf = requestAnimationFrame(loop);
+      }
+
+      const pointerMove = (e) => {
+        if (dead) return;
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const x = (clientX - rect.left) * (canvas.width / rect.width);
+        playerX = Math.max(18, Math.min(canvas.width - 18, x));
+      };
+
+      const kd = (e) => { keys[e.key] = true; };
+      const ku = (e) => { keys[e.key] = false; };
+
+      canvas.addEventListener("touchmove", pointerMove, { passive: true });
+      canvas.addEventListener("mousemove", (e) => { if (e.buttons === 1) pointerMove(e); });
+      window.addEventListener("keydown", kd);
+      window.addEventListener("keyup", ku);
+      document.getElementById("dodgeReset").onclick = init;
+
+      init();
+      raf = requestAnimationFrame(loop);
+
+      cleanup = () => {
+        cancelAnimationFrame(raf);
+        window.removeEventListener("keydown", kd);
+        window.removeEventListener("keyup", ku);
+      };
+    };
+
+    // 6. NEON REFLEX
+    window.launchWhack = function () {
+      const stage = renderShell("🎯 Neon Reflex", `<span id="whackTime">30s</span>`);
+      stage.innerHTML = `
+        <div class="status-text" id="whackScore">Score: 0</div>
+        <div class="whack-grid" id="whackGrid"></div>
+        <button class="btn-primary" id="whackStart">Start 30s Game</button>
+      `;
+
+      const gridEl = document.getElementById("whackGrid");
+      const scoreEl = document.getElementById("whackScore");
+      const timeEl = document.getElementById("whackTime");
+      let cells = [], activeIdx = -1, score = 0, timeLeft = 30, timer = null, moveTimer = null;
+
+      for (let i = 0; i < 16; i++) {
+        const c = document.createElement("div");
+        c.className = "whack-cell";
+        c.onclick = () => {
+          if (timeLeft <= 0 || i !== activeIdx) return;
+          score++;
+          scoreEl.textContent = "Score: " + score;
+          spawnTarget();
+        };
+        gridEl.appendChild(c);
+        cells.push(c);
+      }
+
+      function spawnTarget() {
+        if (activeIdx >= 0) {
+          cells[activeIdx].classList.remove("active");
+          cells[activeIdx].textContent = "";
+        }
+        activeIdx = Math.floor(Math.random() * 16);
+        cells[activeIdx].classList.add("active");
+        cells[activeIdx].textContent = "⚡";
+      }
+
+      function start() {
+        clearInterval(timer);
+        clearInterval(moveTimer);
+        score = 0;
+        timeLeft = 30;
+        scoreEl.textContent = "Score: 0";
+        timeEl.textContent = "30s";
+        spawnTarget();
+        moveTimer = setInterval(spawnTarget, 850);
+        timer = setInterval(() => {
+          timeLeft--;
+          timeEl.textContent = timeLeft + "s";
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            clearInterval(moveTimer);
+            if (activeIdx >= 0) {
+              cells[activeIdx].classList.remove("active");
+              cells[activeIdx].textContent = "";
+            }
+            scoreEl.textContent = `Time's Up! Final Score: ${score}`;
+          }
+        }, 1000);
+      }
+
+      document.getElementById("whackStart").onclick = start;
+      cleanup = () => {
+        clearInterval(timer);
+        clearInterval(moveTimer);
+      };
+    };
+
+    showHub();
+  </script>
+</body>
+  </html>
